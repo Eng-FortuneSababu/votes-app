@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Feature votes</title>
+</head>
+<body>
+  <h1>Feature votes</h1>
+  <ul id="items"></ul>
+  <p id="status"></p>
+
+  <script>
+    async function loadItems() {
+      const response = await fetch("/api/items");
+      const items = await response.json();
+
+      const list = document.getElementById("items");
+      list.innerHTML = "";
+
+      for (const item of items) {
+        const li = document.createElement("li");
+
+        const label = document.createElement("span");
+        label.textContent = `${item.name} (${item.votes} votes) `;
+
+        const button = document.createElement("button");
+        button.textContent = "Vote";
+        button.addEventListener("click", () => vote(item.id, label, item.name));
+
+        li.append(label, button);
+        list.append(li);
+      }
+    }
+
+    async function vote(itemId, label, name) {
+  const status = document.getElementById("status");
+  status.textContent = "";
+
+  try {
+    const response = await fetch(`/api/items/${itemId}/vote`, { method: "POST" });
+
+    if (!response.ok) {
+      throw new Error(`Server returned ${response.status}`);
+    }
+
+    const updated = await response.json();
+    label.textContent = `${name} (${updated.votes} votes) `;
+  } catch (err) {
+    status.textContent = `Vote failed: ${err.message}`;
+  }
+}
+    
+
+    loadItems();
+  </script>
+</body>
+</html>
